@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { initDb, resetDb } from "./utils/db";
+import { initDb } from "./utils/db";
 import WargaPortal from "./components/warga/WargaPortal";
 import PetugasPortal from "./components/petugas/PetugasPortal";
 import AdminPortal from "./components/admin/AdminPortal";
@@ -8,6 +8,7 @@ export default function App() {
   const [portal, setPortal] = useState("warga"); // warga, petugas, admin
   const [currentUser, setCurrentUser] = useState(null);
   const [theme, setTheme] = useState("light");
+  const [wargaAuthMode, setWargaAuthMode] = useState("landing");
 
   useEffect(() => {
     // Initialize LocalStorage Database with EcoBank mock data
@@ -37,6 +38,9 @@ export default function App() {
   const handlePortalSwitch = (newPortal) => {
     setPortal(newPortal);
     setCurrentUser(null);
+    if (newPortal === "warga") {
+      setWargaAuthMode("landing");
+    }
   };
 
   return (
@@ -54,12 +58,41 @@ export default function App() {
 
         {/* Links / Actions */}
         <div className="nav-links">
-          {/* Active Portal Info */}
-          <span className="nav-role-badge">
-            {portal === "warga" && "🙋 Portal Nasabah Warga"}
-            {portal === "petugas" && "👮 Portal Staf Petugas"}
-            {portal === "admin" && "🛡️ Portal Administrator"}
-          </span>
+          {/* Active Portal Selector or Role Badge */}
+          {!currentUser ? (
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <button 
+                className={`btn ${portal === "warga" ? "btn-primary" : "btn-secondary"}`} 
+                style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                onClick={() => {
+                  setPortal("warga");
+                  setWargaAuthMode("login");
+                }}
+              >
+                🙋 Portal Warga
+              </button>
+              <button 
+                className={`btn ${portal === "petugas" ? "btn-primary" : "btn-secondary"}`} 
+                style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                onClick={() => handlePortalSwitch("petugas")}
+              >
+                👮 Portal Petugas
+              </button>
+              <button 
+                className={`btn ${portal === "admin" ? "btn-primary" : "btn-secondary"}`} 
+                style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+                onClick={() => handlePortalSwitch("admin")}
+              >
+                🛡️ Portal Admin
+              </button>
+            </div>
+          ) : (
+            <span className="nav-role-badge">
+              {portal === "warga" && "🙋 Portal Nasabah Warga"}
+              {portal === "petugas" && "👮 Portal Staf Petugas"}
+              {portal === "admin" && "🛡️ Portal Administrator"}
+            </span>
+          )}
 
           {/* Theme Toggle Button */}
           <button 
@@ -80,6 +113,8 @@ export default function App() {
             currentUser={currentUser} 
             onLoginSuccess={handleLoginSuccess} 
             onLogout={handleLogout} 
+            authMode={wargaAuthMode}
+            setAuthMode={setWargaAuthMode}
           />
         )}
         {portal === "petugas" && (
@@ -97,68 +132,6 @@ export default function App() {
           />
         )}
       </main>
-
-      {/* Floating Demo Portal Selector (no-print) */}
-      <div 
-        className="no-print glass DEMO-switcher" 
-        style={{
-          position: "fixed",
-          bottom: "24px",
-          left: "50%",
-          transform: "translateX(-50%)",
-          padding: "12px 24px",
-          borderRadius: "var(--radius-lg)",
-          boxShadow: "var(--shadow-xl)",
-          display: "flex",
-          alignItems: "center",
-          gap: "16px",
-          zIndex: 1000,
-          border: "1px solid var(--border)"
-        }}
-      >
-        <span style={{ fontSize: "0.85rem", fontWeight: "800", color: "var(--primary-dark)" }}>
-          DEMO PORTAL SWITCHER:
-        </span>
-        
-        <div style={{ display: "flex", gap: "8px" }}>
-          <button 
-            className={`btn ${portal === "warga" ? "btn-primary" : "btn-secondary"}`} 
-            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
-            onClick={() => handlePortalSwitch("warga")}
-          >
-            🙋 Warga
-          </button>
-          
-          <button 
-            className={`btn ${portal === "petugas" ? "btn-primary" : "btn-secondary"}`} 
-            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
-            onClick={() => handlePortalSwitch("petugas")}
-          >
-            👮 Petugas
-          </button>
-          
-          <button 
-            className={`btn ${portal === "admin" ? "btn-primary" : "btn-secondary"}`} 
-            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
-            onClick={() => handlePortalSwitch("admin")}
-          >
-            🛡️ Admin
-          </button>
-          
-          <button 
-            className="btn btn-secondary" 
-            style={{ padding: "6px 12px", fontSize: "0.85rem", backgroundColor: "var(--danger-light)", color: "var(--danger)", borderColor: "rgba(239, 68, 68, 0.2)" }}
-            onClick={async () => {
-              if (window.confirm("Apakah Anda yakin ingin me-reset data uji coba ke setelan awal?")) {
-                await resetDb();
-                window.location.reload();
-              }
-            }}
-          >
-            🔄 Reset Data
-          </button>
-        </div>
-      </div>
     </div>
   );
 }

@@ -14,9 +14,8 @@ import {
 } from "../../utils/db";
 import InvoicePrint from "../shared/InvoicePrint";
 
-export default function WargaPortal({ currentUser, onLoginSuccess, onLogout }) {
-  // Authentication states
-  const [authMode, setAuthMode] = useState("landing"); // landing, login, register
+export default function WargaPortal({ currentUser, onLoginSuccess, onLogout, authMode, setAuthMode }) {
+  // Authentication states are now passed as props from App.jsx
   const [loginForm, setLoginForm] = useState({ username: "", password: "" });
   const [regForm, setRegForm] = useState({ nik: "", nama: "", username: "", password: "", telp: "", alamat: "" });
   const [authError, setAuthError] = useState("");
